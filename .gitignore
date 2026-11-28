@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Frontend build output
+dist/
+dist-ssr/
+
+# Tauri / Rust build artifacts & installers (hundreds of MB, regenerated on build)
+src-tauri/target/
+src-tauri/gen/
+*.exe
+*.msi
+*.pdb
+
+# Unused initial mockup artwork (zero dummy data)
+src/assets/
+
+# Logs, caches & OS files
+*.log
+npm-debug.log*
+.vite/
+.DS_Store
+Thumbs.db
+Desktop.ini
+.env
+.env.*

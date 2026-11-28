@@ -1,0 +1,22 @@
+[package]
+name = "music-player"
+version = "0.1.0"
+description = "Purple Glassmorphism Music Player built with Tauri v2"
+authors = ["User"]
+edition = "2021"
+
+[lib]
+name = "music_player_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+lofty = "0.22"
+base64 = "0.22"
+walkdir = "2"

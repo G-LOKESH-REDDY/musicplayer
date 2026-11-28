@@ -1,0 +1,871 @@
+<!--  -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Music Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+
+<body>
+  <div class="app-window" id="app-window">
+    <!-- Subtle Frosted Glass Specular Sheen (No Purple Background) -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="glass-sheen"></div>
+    </div>
+
+    <!-- Custom Window Controls Strip (Draggable + Min / Max / Close) -->
+    <header class="window-chrome" data-tauri-drag-region>
+      <div class="window-drag-spacer" data-tauri-drag-region></div>
+      <div class="window-controls">
+        <button class="win-btn" id="btn-min" title="Minimize" aria-label="Minimize">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 6H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button class="win-btn" id="btn-max" title="Maximize" aria-label="Maximize">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+            <rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1.1" stroke="currentColor" stroke-width="1.45" />
+          </svg>
+        </button>
+        <button class="win-btn win-close" id="btn-close" title="Close" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Shell -->
+    <div class="shell">
+      <!-- LEFT COLUMN: Navbar + Main Content Glass Panel -->
+      <div class="left-column">
+        <!-- Top Navigation Bar -->
+        <nav class="navbar" data-tauri-drag-region>
+          <div class="nav-items">
+            <button class="nav-btn active" data-view="home" title="Home" aria-label="Home">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
+                <path
+                  d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+              </svg>
+            </button>
+
+            <button class="nav-btn" data-view="search" title="Search" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+
+            <button class="nav-btn" data-view="library" title="Playlists & Library" aria-label="Library">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 5v14" />
+                <path d="M9.5 5v14" />
+                <path d="M14 5.5l4.2 13.5" />
+              </svg>
+            </button>
+
+            <button class="nav-btn" data-view="favorites" title="Liked Songs" aria-label="Favorites">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
+              </svg>
+            </button>
+
+            <button class="nav-btn" data-view="settings" title="Settings" aria-label="Settings">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="nav-add-wrap">
+            <button class="nav-add-btn" id="btn-add-menu" title="Import Music or Create Playlist" aria-label="Add">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+            <div class="glass-popover hidden" id="add-popover">
+              <button class="popover-item" id="act-import-files">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+                Import Audio Files…
+              </button>
+              <button class="popover-item" id="act-import-folder">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2Z" />
+                </svg>
+                Scan Music Folder…
+              </button>
+              <button class="popover-item" id="act-new-playlist">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Create Playlist…
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Main Glass Card -->
+        <main class="glass-panel main-panel" id="main-panel">
+          <!-- Home View -->
+          <div class="view active" id="view-home">
+            <section class="section">
+              <div class="section-header">
+                <h2>Your <span class="accent">Playlists</span></h2>
+                <button class="see-all-btn" id="btn-see-all-playlists">
+                  See all <span class="arrow">→</span>
+                </button>
+              </div>
+              <div class="playlists-grid" id="playlists-grid"></div>
+            </section>
+
+            <section class="section recent-section">
+              <div class="section-header">
+                <h2>Recently <span class="accent">Played</span></h2>
+                <button class="see-all-btn" id="btn-see-all-recent">
+                  See all <span class="arrow">→</span>
+                </button>
+              </div>
+              <div class="song-list" id="recent-list"></div>
+            </section>
+          </div>
+
+          <!-- Search View -->
+          <div class="view" id="view-search">
+            <div class="search-bar-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input type="text" id="search-input" placeholder="Search songs, artists, or playlists..."
+                autocomplete="off" />
+            </div>
+            <div class="view-scroll">
+              <div class="section-header" style="margin-bottom: 10px;">
+                <h2>Matching <span class="accent">Tracks</span></h2>
+              </div>
+              <div class="song-list" id="search-results"></div>
+            </div>
+          </div>
+
+          <!-- Library / Playlist Detail View -->
+          <div class="view" id="view-library">
+            <div id="library-content" class="view-scroll"></div>
+          </div>
+
+          <!-- Favorites View -->
+          <div class="view" id="view-favorites">
+            <div class="section-header" style="margin-bottom: 12px;">
+              <h2>Liked <span class="accent">Songs</span></h2>
+              <span class="muted-count" id="favorites-count"></span>
+            </div>
+            <div class="view-scroll">
+              <div class="song-list" id="favorites-list"></div>
+            </div>
+          </div>
+
+          <!-- Settings View (Two-Column Glass Layout) -->
+          <div class="view" id="view-settings">
+            <div class="settings-header">
+              <div class="settings-header-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" class="settings-gear-glow">
+                  <path
+                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <h2>Settings</h2>
+              </div>
+              <button class="icon-btn" id="btn-close-settings" title="Close Settings" aria-label="Close Settings">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="settings-body">
+              <!-- Settings Left Category Sidebar -->
+              <aside class="settings-sidebar">
+                <button class="settings-tab active" data-stab="audio">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round">
+                    <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+                  </svg>
+                  <span>Audio</span>
+                </button>
+                <button class="settings-tab" data-stab="playback">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linejoin="round">
+                    <polygon points="6 4 20 12 6 20 6 4" />
+                  </svg>
+                  <span>Playback</span>
+                </button>
+                <button class="settings-tab" data-stab="appearance">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                    <path
+                      d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+                  </svg>
+                  <span>Appearance</span>
+                </button>
+                <button class="settings-tab" data-stab="library">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2Z" />
+                  </svg>
+                  <span>Library</span>
+                </button>
+                <button class="settings-tab" data-stab="notifications">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span>Notifications</span>
+                </button>
+                <button class="settings-tab" data-stab="shortcuts">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8" />
+                  </svg>
+                  <span>Shortcuts</span>
+                </button>
+                <button class="settings-tab" data-stab="about">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4M12 8h.01" />
+                  </svg>
+                  <span>About</span>
+                </button>
+              </aside>
+
+              <!-- Settings Right Scrollable Pane -->
+              <div class="settings-content view-scroll">
+                <!-- AUDIO PANE -->
+                <div class="settings-pane active" id="stab-audio">
+                  <div class="settings-grid-2">
+                    <div class="setting-card">
+                      <div class="setting-field-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path d="M9 18V5l12-2v13" />
+                          <circle cx="6" cy="18" r="3" />
+                          <circle cx="18" cy="16" r="3" />
+                        </svg>
+                        <span>Music Location</span>
+                      </div>
+                      <div class="glass-input-box">
+                        <input type="text" id="setting-music-path" value="Scanning laptop folders..." readonly
+                          aria-label="Music Location" />
+                        <button class="inline-folder-btn" id="btn-pick-music-dir" title="Browse music folder">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.9">
+                            <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2Z" />
+                          </svg>
+                        </button>
+                      </div>
+                      <p class="setting-hint">Location of local music files</p>
+                    </div>
+
+                    <div class="setting-card setting-card-toggle">
+                      <div class="setting-card-top">
+                        <div class="setting-field-label">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                          </svg>
+                          <span>Sound Settings</span>
+                        </div>
+                        <label class="aura-toggle">
+                          <input type="checkbox" id="toggle-sound-dsp" checked />
+                          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                      </div>
+                      <p class="setting-hint">Enable EQ, balance &amp; DSP effects</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-grid-2">
+                    <div class="setting-card">
+                      <div class="setting-field-label"><span>Output Device</span></div>
+                      <div class="glass-select-box">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.9" class="select-lead-icon">
+                          <path
+                            d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+                        </svg>
+                        <select id="setting-output-device" aria-label="Output Device">
+                          <option value="default">Headphones (Realtek Audio)</option>
+                          <option value="speakers">System Default Speakers</option>
+                        </select>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" class="select-chevron">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="setting-card">
+                      <div class="setting-field-label"><span>Audio Quality</span></div>
+                      <div class="glass-select-box">
+                        <select id="setting-audio-quality" aria-label="Audio Quality">
+                          <option value="320">320 kbps</option>
+                          <option value="lossless">Lossless (FLAC / WAV)</option>
+                          <option value="256">256 kbps</option>
+                          <option value="192">192 kbps</option>
+                        </select>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" class="select-chevron">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="setting-card">
+                    <div class="setting-card-top">
+                      <div class="setting-field-label"><span>Equalizer</span></div>
+                      <span class="eq-freq-labels">60Hz · 230Hz · 910Hz · 3.6kHz · 14kHz</span>
+                    </div>
+                    <div class="eq-canvas-box" id="eq-canvas-box">
+                      <svg id="eq-svg" viewBox="0 0 320 84" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="eqFillGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.34" />
+                            <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.02" />
+                          </linearGradient>
+                          <filter id="eqGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="2.5" result="blur" />
+                            <feMerge>
+                              <feMergeNode in="blur" />
+                              <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                          </filter>
+                        </defs>
+                        <line x1="0" y1="42" x2="320" y2="42" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 4" />
+                        <path id="eq-area-path" fill="url(#eqFillGrad)" />
+                        <path id="eq-line-path" fill="none" stroke="#c084fc" stroke-width="2.2" filter="url(#eqGlow)" />
+                      </svg>
+                      <div class="eq-nodes" id="eq-nodes"></div>
+                    </div>
+                    <div class="eq-presets" id="eq-presets">
+                      <button class="eq-pill" data-preset="flat">Flat</button>
+                      <button class="eq-pill active" data-preset="bass-boost">Bass Boost</button>
+                      <button class="eq-pill" data-preset="vocal">Vocal</button>
+                      <button class="eq-pill" data-preset="electronic">Electronic</button>
+                      <button class="eq-pill" data-preset="treble">Treble</button>
+                      <button class="eq-pill eq-other-btn" id="btn-eq-other" type="button">Other</button>
+                    </div>
+                  </div>
+
+                  <div class="settings-grid-2">
+                    <div class="setting-card">
+                      <div class="setting-field-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path d="M12 3v18M4 9l4-4 4 4M20 15l-4 4-4-4" />
+                        </svg>
+                        <span>Balance</span>
+                      </div>
+                      <div class="balance-row">
+                        <span class="bal-label">L</span>
+                        <input type="range" id="setting-balance" class="aura-slider" min="-100" max="100" value="0"
+                          aria-label="Stereo Balance" />
+                        <span class="bal-label">R</span>
+                      </div>
+                    </div>
+
+                    <div class="setting-card setting-card-toggle">
+                      <div class="setting-card-top">
+                        <div class="setting-field-label"><span>Volume Normalization</span></div>
+                        <label class="aura-toggle">
+                          <input type="checkbox" id="toggle-normalize" checked />
+                          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                      </div>
+                      <p class="setting-hint">Keep volume consistent across tracks</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PLAYBACK PANE -->
+                <div class="settings-pane" id="stab-playback">
+                  <div class="setting-inline-row">
+                    <div>
+                      <div class="setting-title">Auto-Play Next Track</div>
+                      <div class="setting-desc">Automatically continue to the next song in queue</div>
+                    </div>
+                    <label class="aura-toggle">
+                      <input type="checkbox" id="toggle-autoplay-next" checked />
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-block">
+                    <div class="setting-field-label"><span>Playback Speed</span></div>
+                    <div class="glass-select-box">
+                      <select id="setting-playback-speed" aria-label="Playback Speed">
+                        <option value="0.75">0.75× (Slow)</option>
+                        <option value="1" selected>1.0× (Normal)</option>
+                        <option value="1.25">1.25× (Fast)</option>
+                        <option value="1.5">1.5×</option>
+                      </select>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        class="select-chevron">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- APPEARANCE PANE -->
+                <div class="settings-pane" id="stab-appearance">
+                  <div class="setting-row">
+                    <div class="setting-meta">
+                      <div class="setting-title">Glass Opacity</div>
+                      <div class="setting-desc">Adjust glass darkness from clear (0%) down to complete black (100%)</div>
+                    </div>
+                    <div class="setting-control">
+                      <input type="range" id="setting-glass-opacity" class="aura-slider" min="0" max="100" value="8"
+                        aria-label="Glass Opacity" />
+                      <span class="vol-badge" id="val-glass-opacity">8%</span>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-meta">
+                      <div class="setting-title">Backdrop Blur Intensity</div>
+                      <div class="setting-desc">Control frosted background blur intensity across panels and window</div>
+                    </div>
+                    <div class="setting-control">
+                      <input type="range" id="setting-glass-blur" class="aura-slider" min="0" max="60" value="32"
+                        aria-label="Backdrop Blur Intensity" />
+                      <span class="vol-badge" id="val-glass-blur">32px</span>
+                    </div>
+                  </div>
+
+                  <div style="display:flex; justify-content:flex-end;">
+                    <button class="pill-action-btn" id="btn-reset-appearance">Reset Default</button>
+                  </div>
+                </div>
+
+                <!-- LIBRARY PANE -->
+                <div class="settings-pane" id="stab-library">
+                  <div class="setting-row">
+                    <div class="setting-meta">
+                      <div class="setting-title">Import Local Music</div>
+                      <div class="setting-desc">Add MP3, FLAC, WAV, OGG, or M4A tracks with album art</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                      <button class="pill-action-btn primary" id="btn-set-import-files">Files</button>
+                      <button class="pill-action-btn" id="btn-set-import-folder">Folder</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- NOTIFICATIONS PANE -->
+                <div class="settings-pane" id="stab-notifications">
+                  <div class="setting-inline-row">
+                    <div>
+                      <div class="setting-title">Now Playing Alerts</div>
+                      <div class="setting-desc">Show subtle track-change updates inside the player</div>
+                    </div>
+                    <label class="aura-toggle">
+                      <input type="checkbox" id="toggle-notifications" checked />
+                      <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- SHORTCUTS PANE -->
+                <div class="settings-pane" id="stab-shortcuts">
+                  <div class="shortcut-list">
+                    <div class="shortcut-row"><span>Play / Pause</span><kbd>Space</kbd></div>
+                    <div class="shortcut-row"><span>Seek Forward / Back 5s</span><kbd>→ / ←</kbd></div>
+                    <div class="shortcut-row"><span>Mute / Unmute</span><kbd>M</kbd></div>
+                    <div class="shortcut-row"><span>Like Current Track</span><kbd>L</kbd></div>
+                  </div>
+                </div>
+
+                <!-- ABOUT PANE -->
+                <div class="settings-pane" id="stab-about">
+                  <div class="setting-block">
+                    <div class="setting-title" style="font-size:15px;">Aura Music Player</div>
+                    <p class="setting-hint" style="margin-top:6px;">Version 0.1.0 · Built with Tauri v2 (Rust + Windows
+                      WebView2) &amp; Web Audio 5-Band DSP Equalizer.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </main>
+      </div>
+
+      <!-- RIGHT COLUMN: Now Playing Glass Panel -->
+      <aside class="glass-panel now-playing-panel">
+        <div class="np-top-actions">
+          <button class="icon-btn" id="btn-np-like" title="Like track" aria-label="Like track">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-np-more" title="Track options" aria-label="Track options">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6" cy="12" r="1.5" />
+              <circle cx="12" cy="12" r="1.5" />
+              <circle cx="18" cy="12" r="1.5" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="np-art-wrap">
+          <img id="np-cover" src="" alt="Album artwork" />
+        </div>
+
+        <div class="np-meta">
+          <h1 id="np-title">Scanning Library...</h1>
+          <p id="np-artist">Checking your laptop for songs</p>
+        </div>
+
+        <div class="np-progress">
+          <div class="slider-wrap">
+            <input type="range" id="progress-slider" class="aura-slider" min="0" max="100" value="0" step="0.1"
+              aria-label="Seek progress" />
+          </div>
+          <div class="time-row">
+            <span id="time-current">00:00</span>
+            <span id="time-total">00:00</span>
+          </div>
+        </div>
+
+        <div class="np-transport">
+          <button class="ctrl-btn" id="btn-shuffle" title="Shuffle" aria-label="Shuffle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 3h5v5" />
+              <path d="M4 20L21 3" />
+              <path d="M21 16v5h-5" />
+              <path d="M15 15l6 6" />
+              <path d="M4 4l5 5" />
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="btn-prev" title="Previous" aria-label="Previous">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M6 5a1 1 0 0 1 1 1v12a1 1 0 1 1-2 0V6a1 1 0 0 1 1-1Zm12.4.8a1 1 0 0 1 1.6.8v10.8a1 1 0 0 1-1.6.8l-7.2-5.4a1 1 0 0 1 0-1.6l7.2-5.4Z" />
+            </svg>
+          </button>
+
+          <button class="play-circle-btn" id="btn-play-pause" title="Play / Pause" aria-label="Play or Pause">
+            <!-- Pause bars shown initially -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6.5" y="5" width="4" height="14" rx="1.4" />
+              <rect x="13.5" y="5" width="4" height="14" rx="1.4" />
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="btn-next" title="Next" aria-label="Next">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M18 5a1 1 0 0 1 1 1v12a1 1 0 1 1-2 0V6a1 1 0 0 1 1-1ZM5.6 5.8A1 1 0 0 0 4 6.6v10.8a1 1 0 0 0 1.6.8l7.2-5.4a1 1 0 0 0 0-1.6L5.6 5.8Z" />
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="btn-repeat" title="Repeat" aria-label="Repeat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="m17 2 4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="m7 22-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="np-volume">
+          <button class="icon-btn vol-icon-btn" id="btn-mute" title="Mute / Unmute" aria-label="Volume">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <div class="slider-wrap">
+            <input type="range" id="volume-slider" class="aura-slider" min="0" max="100" value="70"
+              aria-label="Volume" />
+          </div>
+          <span class="vol-badge" id="volume-pct">70%</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Show Mode Full-Window Stage (Opened when clicking right-side Now Playing panel) -->
+    <section class="show-mode hidden" id="show-mode" aria-hidden="true">
+      <div class="show-center">
+        <div class="show-stage">
+          <div class="show-vinyl" id="show-vinyl" aria-hidden="true">
+            <div class="vinyl-grooves"></div>
+            <div class="vinyl-label"></div>
+            <div class="vinyl-spindle"></div>
+          </div>
+          <div class="show-art-frame">
+            <img id="show-cover" src="" alt="Album artwork" />
+          </div>
+        </div>
+
+        <div class="show-meta">
+          <h1 id="show-title">No Track Selected</h1>
+          <p id="show-artist">Select a song to play</p>
+        </div>
+
+        <div class="show-progress">
+          <div class="slider-wrap">
+            <input type="range" id="show-progress-slider" class="aura-slider" min="0" max="100" value="0" step="0.1"
+              aria-label="Seek progress" />
+          </div>
+          <div class="time-row">
+            <span id="show-time-current">00:00</span>
+            <span id="show-time-total">00:00</span>
+          </div>
+        </div>
+
+        <div class="show-transport">
+          <button class="ctrl-btn" id="show-shuffle" title="Shuffle" aria-label="Shuffle">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 3h5v5" />
+              <path d="M4 20L21 3" />
+              <path d="M21 16v5h-5" />
+              <path d="M15 15l6 6" />
+              <path d="M4 4l5 5" />
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="show-prev" title="Previous" aria-label="Previous">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M6 5a1 1 0 0 1 1 1v12a1 1 0 1 1-2 0V6a1 1 0 0 1 1-1Zm12.4.8a1 1 0 0 1 1.6.8v10.8a1 1 0 0 1-1.6.8l-7.2-5.4a1 1 0 0 1 0-1.6l7.2-5.4Z" />
+            </svg>
+          </button>
+
+          <button class="play-circle-btn show-play-btn" id="show-play-pause" title="Play / Pause"
+            aria-label="Play or Pause">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6.5" y="5" width="4" height="14" rx="1.4" />
+              <rect x="13.5" y="5" width="4" height="14" rx="1.4" />
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="show-next" title="Next" aria-label="Next">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M18 5a1 1 0 0 1 1 1v12a1 1 0 1 1-2 0V6a1 1 0 0 1 1-1ZM5.6 5.8A1 1 0 0 0 4 6.6v10.8a1 1 0 0 0 1.6.8l7.2-5.4a1 1 0 0 0 0-1.6L5.6 5.8Z" />
+            </svg>
+          </button>
+
+          <button class="ctrl-btn" id="show-repeat" title="Repeat" aria-label="Repeat">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="m17 2 4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="m7 22-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <footer class="show-footer">
+        <div class="show-volume">
+          <button class="icon-btn vol-icon-btn" id="show-mute" title="Mute / Unmute" aria-label="Volume">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <div class="slider-wrap">
+            <input type="range" id="show-volume-slider" class="aura-slider" min="0" max="100" value="70"
+              aria-label="Volume" />
+          </div>
+        </div>
+
+        <div class="show-footer-actions">
+          <div class="show-lyrics-panel hidden" id="show-lyrics-panel" aria-live="polite">
+            <div class="show-lyrics-body" id="show-lyrics-body"></div>
+          </div>
+
+          <button class="show-lyrics-btn" id="btn-show-lyrics" type="button" title="Toggle Lyrics"
+            aria-label="Toggle Lyrics" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+            <span>Lyrics</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Mini Tab / Floating Sound Effects Panel (Opened by Equalizer "Other" button) -->
+    <div class="sfx-backdrop hidden" id="sfx-backdrop">
+      <section class="sfx-mini-window" id="sfx-mini-window" role="dialog" aria-label="Sound Effects">
+        <header class="sfx-header">
+          <div class="sfx-title-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              class="settings-gear-glow">
+              <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+            </svg>
+            <h3>Sound Effects</h3>
+          </div>
+          <button class="icon-btn" id="btn-sfx-close-x" title="Close" aria-label="Close Sound Effects">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="sfx-body">
+          <div class="sfx-sliders-grid">
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Echo</span><span class="sfx-val" id="sfx-val-echo">0%</span></div>
+              <input type="range" id="sfx-echo" class="aura-slider sfx-slider" min="0" max="100" value="0"
+                data-default="0" />
+            </div>
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Chorus</span><span class="sfx-val" id="sfx-val-chorus">0%</span></div>
+              <input type="range" id="sfx-chorus" class="aura-slider sfx-slider" min="0" max="100" value="0"
+                data-default="0" />
+            </div>
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Speed</span><span class="sfx-val" id="sfx-val-speed">1.00×</span></div>
+              <input type="range" id="sfx-speed" class="aura-slider sfx-slider" min="50" max="200" value="100"
+                data-default="100" />
+            </div>
+
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Reverb</span><span class="sfx-val" id="sfx-val-reverb">0%</span></div>
+              <input type="range" id="sfx-reverb" class="aura-slider sfx-slider" min="0" max="100" value="0"
+                data-default="0" />
+            </div>
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Bass</span><span class="sfx-val" id="sfx-val-bass">0 dB</span></div>
+              <input type="range" id="sfx-bass" class="aura-slider sfx-slider" min="-12" max="12" value="0" step="0.5"
+                data-default="0" />
+            </div>
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Tempo</span><span class="sfx-val" id="sfx-val-tempo">1.00×</span></div>
+              <input type="range" id="sfx-tempo" class="aura-slider sfx-slider" min="50" max="200" value="100"
+                data-default="100" />
+            </div>
+
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Flanger</span><span class="sfx-val" id="sfx-val-flanger">0%</span></div>
+              <input type="range" id="sfx-flanger" class="aura-slider sfx-slider" min="0" max="100" value="0"
+                data-default="0" />
+            </div>
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Stereo enhancer</span><span class="sfx-val" id="sfx-val-stereo">0%</span>
+              </div>
+              <input type="range" id="sfx-stereo" class="aura-slider sfx-slider" min="0" max="100" value="0"
+                data-default="0" />
+            </div>
+            <div class="sfx-field">
+              <div class="sfx-field-top"><span>Pitch</span><span class="sfx-val" id="sfx-val-pitch">0 st</span></div>
+              <input type="range" id="sfx-pitch" class="aura-slider sfx-slider" min="-12" max="12" value="0" step="1"
+                data-default="0" />
+            </div>
+          </div>
+
+          <div class="sfx-reset-note">* Right-click any slider to reset its value</div>
+
+          <div class="sfx-bottom-row">
+            <div class="sfx-checks">
+              <label class="sfx-check-item">
+                <input type="checkbox" id="sfx-voice-remover" />
+                <span>Voice Remover (for Stereo Only)</span>
+              </label>
+              <label class="sfx-check-item">
+                <input type="checkbox" id="sfx-fade-pause" checked />
+                <span>Use sound fading (Pause / Resume)</span>
+              </label>
+              <label class="sfx-check-item">
+                <input type="checkbox" id="sfx-fade-seek" checked />
+                <span>Use sound fading on navigation within track</span>
+              </label>
+            </div>
+
+            <div class="sfx-balance-card">
+              <div class="sfx-balance-title">Balance</div>
+              <div class="balance-row">
+                <span class="bal-label">L</span>
+                <input type="range" id="sfx-balance" class="aura-slider sfx-slider" min="-100" max="100" value="0"
+                  data-default="0" aria-label="Sound Effects Balance" />
+                <span class="bal-label">R</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="sfx-footer">
+          <button class="pill-action-btn" id="btn-sfx-reset" type="button">Reset to Defaults</button>
+          <button class="pill-action-btn primary" id="btn-sfx-close" type="button">Close</button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Modal for Creating Playlist or Adding Song to Playlist -->
+    <div class="modal-backdrop hidden" id="modal-backdrop">
+      <div class="glass-modal" id="modal-card">
+        <h3 id="modal-title">Create Playlist</h3>
+        <div id="modal-body"></div>
+        <div class="modal-actions">
+          <button class="modal-btn secondary" id="modal-cancel">Cancel</button>
+          <button class="modal-btn primary" id="modal-confirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden fallback file input for browser preview testing -->
+    <input type="file" id="browser-file-input" accept="audio/*" multiple class="hidden" />
+  </div>
+
+  <script type="module" src="./scripts/app.js"></script>
+</body>
+
+</html>
